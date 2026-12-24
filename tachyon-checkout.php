@@ -3,7 +3,7 @@
  * Plugin Name:       ExactPlaces Checkout Address Autocomplete (Powered by Tachyon)
  * Plugin URI:        https://exactplaces.com/docs#plugins-sdk
  * Description:       GDPR-friendly, zero-cookie address autocomplete and optional address validation for WooCommerce checkout powered by ExactPlaces (Tachyon MIT).
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.2
  * Requires PHP:      8.0
  * Author:            ExactPlaces (Marsel Nenaj)
@@ -12,7 +12,7 @@
  * License URI:       https://opensource.org/licenses/MIT
  * Text Domain:       tachyon-checkout
  * WC requires at least: 7.0
- * WC tested up to:   9.6
+ * WC tested up to:   9.8
  */
 
 declare(strict_types=1);
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 
 if (!class_exists('Tachyon_WC_Checkout')) {
     final class Tachyon_WC_Checkout {
-        public const VERSION = '1.0.0';
+        public const VERSION = '1.1.0';
         public const SETTINGS_TAB = 'tachyon_checkout';
         public const DEFAULT_ENDPOINT = 'https://eu-api.exactplaces.com';
         private const DEFAULT_ALLOWED_ENDPOINT_HOSTS = [
@@ -387,7 +387,7 @@ if (!class_exists('Tachyon_WC_Checkout')) {
             }
 
             $endpoint = $this->get_endpoint();
-            $script_url = esc_url_raw($endpoint . '/autocomplete.js');
+            $script_url = esc_url_raw(plugins_url('assets/exactplaces-autocomplete.js', __FILE__));
             if ($script_url === '') {
                 return;
             }

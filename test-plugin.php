@@ -43,6 +43,7 @@ namespace {
     function add_action(string $hook, callable $cb, int $prio = 10, int $args = 1): void { $GLOBALS['__wp_actions'][$hook][] = $cb; }
     function add_filter(string $hook, callable $cb, int $prio = 10, int $args = 1): void { $GLOBALS['__wp_filters'][$hook][] = $cb; }
     function plugin_basename(string $file): string { return basename(dirname($file)) . '/' . basename($file); }
+    function plugins_url(string $path = '', string $plugin = ''): string { return 'https://shop.example.at/wp-content/plugins/exactplaces-woocommerce/' . ltrim($path, '/'); }
     function admin_url(string $path): string { return 'https://shop.example.at/wp-admin/' . ltrim($path, '/'); }
     function home_url(): string { return 'https://shop.example.at'; }
     function wp_parse_url(string $url) { return parse_url($url); }
@@ -172,8 +173,12 @@ namespace {
     $GLOBALS['__wp_is_order_received'] = false;
     $plugin->enqueue_checkout_assets();
     assert_true(
-        ($GLOBALS['__wp_enqueued']['tachyon-autocomplete']['src'] ?? '') === 'https://eu-api.exactplaces.com/autocomplete.js',
-        'Must enqueue eu-api.exactplaces.com/autocomplete.js'
+        ($GLOBALS['__wp_enqueued']['tachyon-autocomplete']['src'] ?? '') === 'https://shop.example.at/wp-content/plugins/exactplaces-woocommerce/assets/exactplaces-autocomplete.js',
+        'Must enqueue bundled local assets/exactplaces-autocomplete.js (no remote JS)'
+    );
+    assert_true(
+        file_exists(__DIR__ . '/assets/exactplaces-autocomplete.js'),
+        'Bundled assets/exactplaces-autocomplete.js must exist on disk'
     );
     $inlineJs = $GLOBALS['__wp_inline']['tachyon-autocomplete'] ?? '';
     assert_true(str_contains($inlineJs, '#\' + prefix + \'_address_1') || str_contains($inlineJs, '_address_1'), 'Inline JS must bind Classic Checkout selectors');

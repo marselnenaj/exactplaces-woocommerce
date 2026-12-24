@@ -2,11 +2,11 @@
 Contributors: marselnenaj
 Tags: woocommerce, checkout, address autocomplete, address validation, gdpr
 Requires at least: 6.2
-Tested up to: 6.7
+Tested up to: 6.8
 Requires PHP: 8.0
 WC requires at least: 7.0
-WC tested up to: 9.6
-Stable tag: 1.0.0
+WC tested up to: 9.8
+Stable tag: 1.1.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -19,7 +19,7 @@ ExactPlaces Checkout Address Autocomplete adds fast, typo-tolerant address sugge
 Key features:
 
 * **Zero cookies and zero tracking:** No cookies, no user profiling, and 0 bytes of query or IP logs on the EU-hosted ExactPlaces gateway (IONOS SE, Germany).
-* **Checkout-only script loading:** Loads the lightweight (< 4 KB) `autocomplete.js` script strictly on the WooCommerce checkout page (`is_checkout()`), keeping all other storefront pages untouched.
+* **Checkout-only local script loading:** Bundles the lightweight, readable `assets/exactplaces-autocomplete.js` client locally inside the plugin (zero remote JS files) and loads it strictly on the WooCommerce checkout page (`is_checkout()`), keeping all other storefront pages untouched.
 * **Automatic WooCommerce binding (Classic & Block Checkout):** Automatically populates `#billing_address_1`, `#billing_postcode`, `#billing_city`, `#billing_country` (Classic Checkout) as well as `#shipping-address_1` / `#billing-address_1` (WooCommerce 8.3+ Block Checkout with React native value setters), and triggers WooCommerce checkout recalculation for shipping rates and tax.
 * **Clean uninstall:** Includes `uninstall.php` to remove all plugin options cleanly when uninstalled.
 * **Official house-number coverage (277M+ house numbers):** Built on OpenStreetMap Planet (220 countries, ODbL 1.0) plus 7 directly integrated official EU open address registers: Austria (AT BEV), Belgium (BE BOSA BeST), Switzerland (CH swisstopo/GWR), Czechia (CZ CUZK RUIAN), Germany (8 Open-Data states), France (FR BAN), and Luxembourg (LU ACT).
@@ -35,6 +35,17 @@ Key features:
 5. Ensure your shop's origin (for example `https://shop.example.com`) is listed in your publishable key's Allowed Origins in the ExactPlaces Dashboard (`https://exactplaces.com/dashboard`).
 6. Choose whether to enable Billing autocomplete, Shipping autocomplete, and optional `POST /v1/validate` checkout validation, then click **Save changes**.
 
+== External services ==
+
+This plugin connects to the ExactPlaces EU Geo API (`https://eu-api.exactplaces.com`, operated by Marsel Nenaj / nenaj.at, Vienna, Austria) or an administrator-configured HTTPS endpoint to provide real-time checkout address autocomplete and optional address deliverability validation.
+
+* **When data is sent:**
+  1. When a shopper types an address into the WooCommerce checkout billing or shipping street field, the bundled local script sends the typed query text, language code, and a random per-session numeric token via HTTPS `GET /v1/api` (`credentials: 'omit'`, zero cookies).
+  2. If optional server-side Checkout Address Validation is enabled in settings, WordPress sends the entered street, house number, postcode, city, and country code via HTTPS `POST /v1/validate` during checkout submission.
+* **Privacy & Terms:** ExactPlaces operates 100% EU-hosted servers in Germany with zero query logging and zero tracking cookies.
+  * Terms of Service: https://exactplaces.com/legal#terms
+  * Privacy Policy & Art. 28 GDPR DPA: https://exactplaces.com/legal#privacy
+
 == Frequently Asked Questions ==
 
 = Does this plugin set any cookies or track shoppers? =
@@ -43,7 +54,7 @@ No. The autocomplete script uses `credentials: 'omit'`, sets no cookies, uses no
 
 = Which external service does this plugin connect to? =
 
-When enabled on the WooCommerce checkout page, the shopper's browser loads `{endpoint}/autocomplete.js` and sends address search queries to `{endpoint}/v1/api` (default endpoint: `https://eu-api.exactplaces.com`). If Checkout Address Validation is enabled in settings, the WordPress server sends the entered shipping or billing address to `{endpoint}/v1/validate` during checkout submission. You can point the API Endpoint URL to your own self-hosted Tachyon instance at any time.
+The autocomplete JavaScript (`assets/exactplaces-autocomplete.js`) is bundled locally inside this plugin. When enabled on the WooCommerce checkout page, the shopper's browser sends address search queries to `{endpoint}/v1/api` (default endpoint: `https://eu-api.exactplaces.com`). If Checkout Address Validation is enabled in settings, the WordPress server sends the entered shipping or billing address to `{endpoint}/v1/validate` during checkout submission. You can point the API Endpoint URL to your own self-hosted Tachyon instance at any time.
 
 = Does it work with Select2 / SelectWoo country dropdowns? =
 
@@ -63,6 +74,11 @@ Yes. Unlike Google Places API terms, OpenStreetMap (ODbL 1.0) and open governmen
 2. Live checkout address autocomplete dropdown on the WooCommerce billing form.
 
 == Changelog ==
+
+= 1.1.0 =
+* Bundled readable `assets/exactplaces-autocomplete.js` locally inside the plugin (WordPress.org Guideline #8 compliant, zero remote script loading).
+* Added full External Services disclosure with Terms of Service and Privacy Policy links in `readme.txt`.
+* Tested up to WordPress 6.8 and WooCommerce 9.8.
 
 = 1.0.0 =
 * Initial release.

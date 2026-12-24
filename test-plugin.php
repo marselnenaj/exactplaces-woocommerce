@@ -60,6 +60,7 @@ namespace {
         }
         return filter_var($u, FILTER_VALIDATE_URL) ? $u : '';
     }
+    function wp_unslash($v) { return is_string($v) ? stripslashes($v) : $v; }
     function sanitize_text_field(string $s): string { return trim(strip_tags($s)); }
     function absint($v): int { return abs((int) $v); }
     function get_option(string $k, $default = false) { return array_key_exists($k, $GLOBALS['__wp_options']) ? $GLOBALS['__wp_options'][$k] : $default; }

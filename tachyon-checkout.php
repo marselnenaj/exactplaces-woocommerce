@@ -3,7 +3,7 @@
  * Plugin Name:       ExactPlaces Checkout Address
  * Plugin URI:        https://exactplaces.com/docs#plugins-sdk
  * Description:       GDPR-friendly, zero-cookie address autocomplete and optional address validation for WooCommerce checkout powered by ExactPlaces (Tachyon MIT).
- * Version:           1.1.1
+ * Version:           1.1.2
  * Requires at least: 6.2
  * Requires PHP:      8.0
  * Author:            ExactPlaces (Marsel Nenaj)
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 
 if (!class_exists('Tachyon_WC_Checkout')) {
     final class Tachyon_WC_Checkout {
-        public const VERSION = '1.1.1';
+        public const VERSION = '1.1.2';
         public const SETTINGS_TAB = 'tachyon_checkout';
         public const DEFAULT_ENDPOINT = 'https://eu-api.exactplaces.com';
         private const DEFAULT_ALLOWED_ENDPOINT_HOSTS = [
@@ -147,9 +147,7 @@ if (!class_exists('Tachyon_WC_Checkout')) {
                     wp_verify_nonce(sanitize_text_field(wp_unslash((string) $_POST['_wpnonce'])), 'woocommerce-settings')
                 );
                 if ($nonce_ok && isset($_POST[self::OPTION_ENDPOINT])) {
-                    $posted_raw = function_exists('wp_unslash')
-                        ? sanitize_text_field(wp_unslash((string) $_POST[self::OPTION_ENDPOINT]))
-                        : sanitize_text_field((string) $_POST[self::OPTION_ENDPOINT]);
+                    $posted_raw = sanitize_text_field(wp_unslash((string) $_POST[self::OPTION_ENDPOINT]));
                     if ($this->sanitize_endpoint($posted_raw) !== $previous_endpoint) {
                         $attempted_post_change = true;
                     }

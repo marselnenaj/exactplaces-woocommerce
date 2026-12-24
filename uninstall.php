@@ -10,7 +10,7 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
     exit;
 }
 
-$options = [
+$exactplaces_checkout_options = [
     'tachyon_checkout_endpoint',
     'tachyon_checkout_endpoint_sig',
     'tachyon_checkout_publishable_key',
@@ -23,6 +23,6 @@ $options = [
     'tachyon_checkout_validate_mode',
 ];
 
-foreach ($options as $option) {
-    delete_option($option);
+foreach ($exactplaces_checkout_options as $exactplaces_checkout_option) {
+    delete_option($exactplaces_checkout_option);
 }

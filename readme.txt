@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 8.0
 WC requires at least: 7.0
 WC tested up to: 9.8
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -74,6 +74,9 @@ Yes. Unlike Google Places API terms, OpenStreetMap (ODbL 1.0) and open governmen
 2. Live checkout address autocomplete dropdown on the WooCommerce billing form.
 
 == Changelog ==
+
+= 1.1.2 =
+* Resolved all remaining WordPress Plugin Check warnings (direct `wp_unslash()` and prefixed globals in `uninstall.php`).
 
 = 1.1.1 =
 * Extracted WooCommerce checkout bootstrap into bundled `assets/exactplaces-wc-bootstrap.js` (removed heredoc syntax).

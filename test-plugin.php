@@ -173,17 +173,23 @@ namespace {
     $GLOBALS['__wp_is_order_received'] = false;
     $plugin->enqueue_checkout_assets();
     assert_true(
-        ($GLOBALS['__wp_enqueued']['tachyon-autocomplete']['src'] ?? '') === 'https://shop.example.at/wp-content/plugins/exactplaces-woocommerce/assets/exactplaces-autocomplete.js',
+        ($GLOBALS['__wp_enqueued']['exactplaces-autocomplete']['src'] ?? '') === 'https://shop.example.at/wp-content/plugins/exactplaces-woocommerce/assets/exactplaces-autocomplete.js',
         'Must enqueue bundled local assets/exactplaces-autocomplete.js (no remote JS)'
     );
     assert_true(
-        file_exists(__DIR__ . '/assets/exactplaces-autocomplete.js'),
-        'Bundled assets/exactplaces-autocomplete.js must exist on disk'
+        ($GLOBALS['__wp_enqueued']['exactplaces-wc-bootstrap']['src'] ?? '') === 'https://shop.example.at/wp-content/plugins/exactplaces-woocommerce/assets/exactplaces-wc-bootstrap.js',
+        'Must enqueue bundled local assets/exactplaces-wc-bootstrap.js'
     );
-    $inlineJs = $GLOBALS['__wp_inline']['tachyon-autocomplete'] ?? '';
-    assert_true(str_contains($inlineJs, '#\' + prefix + \'_address_1') || str_contains($inlineJs, '_address_1'), 'Inline JS must bind Classic Checkout selectors');
-    assert_true(str_contains($inlineJs, '-address_1'), 'Inline JS must bind WooCommerce Block Checkout selectors');
-    assert_true(str_contains($inlineJs, 'setNativeValue'), 'Inline JS must use React-safe native value setter');
+    assert_true(
+        file_exists(__DIR__ . '/assets/exactplaces-autocomplete.js') && file_exists(__DIR__ . '/assets/exactplaces-wc-bootstrap.js'),
+        'Bundled JS files must exist on disk'
+    );
+    $inlineJs = $GLOBALS['__wp_inline']['exactplaces-wc-bootstrap'] ?? '';
+    assert_true(str_contains($inlineJs, 'window.exactplacesWcConfig ='), 'Inline JS must pass config object');
+    $bootstrapSrc = (string) file_get_contents(__DIR__ . '/assets/exactplaces-wc-bootstrap.js');
+    assert_true(str_contains($bootstrapSrc, '_address_1'), 'Bootstrap JS must bind Classic Checkout selectors');
+    assert_true(str_contains($bootstrapSrc, '-address_1'), 'Bootstrap JS must bind WooCommerce Block Checkout selectors');
+    assert_true(str_contains($bootstrapSrc, 'setNativeValue'), 'Bootstrap JS must use React-safe native value setter');
 
     // 5. validate_checkout_address: exact, not_found, street_only modes, fail-open on 500 & WP_Error
     update_option('tachyon_checkout_validate_mode', 'require_house');

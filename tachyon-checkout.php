@@ -1,16 +1,16 @@
 <?php
 /**
- * Plugin Name:       ExactPlaces Checkout Address Autocomplete (Powered by Tachyon)
+ * Plugin Name:       ExactPlaces Checkout Address
  * Plugin URI:        https://exactplaces.com/docs#plugins-sdk
  * Description:       GDPR-friendly, zero-cookie address autocomplete and optional address validation for WooCommerce checkout powered by ExactPlaces (Tachyon MIT).
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 6.2
  * Requires PHP:      8.0
  * Author:            ExactPlaces (Marsel Nenaj)
  * Author URI:        https://exactplaces.com
  * License:           MIT
  * License URI:       https://opensource.org/licenses/MIT
- * Text Domain:       tachyon-checkout
+ * Text Domain:       exactplaces-checkout-address
  * WC requires at least: 7.0
  * WC tested up to:   9.8
  */
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 
 if (!class_exists('Tachyon_WC_Checkout')) {
     final class Tachyon_WC_Checkout {
-        public const VERSION = '1.1.0';
+        public const VERSION = '1.1.1';
         public const SETTINGS_TAB = 'tachyon_checkout';
         public const DEFAULT_ENDPOINT = 'https://eu-api.exactplaces.com';
         private const DEFAULT_ALLOWED_ENDPOINT_HOSTS = [
@@ -89,7 +89,7 @@ if (!class_exists('Tachyon_WC_Checkout')) {
             $settings_link = sprintf(
                 '<a href="%s">%s</a>',
                 esc_url($settings_url),
-                esc_html__('Settings', 'tachyon-checkout')
+                esc_html__('Settings', 'exactplaces-checkout-address')
             );
             array_unshift($links, $settings_link);
             return $links;
@@ -100,7 +100,7 @@ if (!class_exists('Tachyon_WC_Checkout')) {
          * @return array<string, string>
          */
         public function add_settings_tab(array $tabs): array {
-            $tabs[self::SETTINGS_TAB] = __('ExactPlaces Address', 'tachyon-checkout');
+            $tabs[self::SETTINGS_TAB] = __('ExactPlaces Address', 'exactplaces-checkout-address');
             return $tabs;
         }
 
@@ -142,10 +142,14 @@ if (!class_exists('Tachyon_WC_Checkout')) {
             $sanitized_endpoint = $this->sanitize_endpoint($raw_endpoint);
             if (!$can_manage_options) {
                 $attempted_post_change = false;
-                if (isset($_POST[self::OPTION_ENDPOINT])) {
+                $nonce_ok = !function_exists('wp_verify_nonce') || (
+                    isset($_POST['_wpnonce']) &&
+                    wp_verify_nonce(sanitize_text_field(wp_unslash((string) $_POST['_wpnonce'])), 'woocommerce-settings')
+                );
+                if ($nonce_ok && isset($_POST[self::OPTION_ENDPOINT])) {
                     $posted_raw = function_exists('wp_unslash')
-                        ? (string) wp_unslash($_POST[self::OPTION_ENDPOINT])
-                        : (string) $_POST[self::OPTION_ENDPOINT];
+                        ? sanitize_text_field(wp_unslash((string) $_POST[self::OPTION_ENDPOINT]))
+                        : sanitize_text_field((string) $_POST[self::OPTION_ENDPOINT]);
                     if ($this->sanitize_endpoint($posted_raw) !== $previous_endpoint) {
                         $attempted_post_change = true;
                     }
@@ -156,7 +160,7 @@ if (!class_exists('Tachyon_WC_Checkout')) {
                         WC_Admin_Settings::add_error(
                             esc_html__(
                                 'Only site administrators (manage_options) may modify the API Endpoint URL.',
-                                'tachyon-checkout'
+                                'exactplaces-checkout-address'
                             )
                         );
                     }
@@ -178,7 +182,7 @@ if (!class_exists('Tachyon_WC_Checkout')) {
                     WC_Admin_Settings::add_error(
                         esc_html__(
                             'Secret keys (sk_* / tch_*) cannot be used in the browser Publishable API Key field. Only publishable keys (pk_live_...) may be used in the browser.',
-                            'tachyon-checkout'
+                            'exactplaces-checkout-address'
                         )
                     );
                 }
@@ -221,14 +225,14 @@ if (!class_exists('Tachyon_WC_Checkout')) {
             $has_stored_sk = sanitize_text_field(trim((string) get_option(self::OPTION_SECRET_KEY, ''))) !== '';
 
             $endpoint_field = [
-                'title'       => __('API Endpoint URL', 'tachyon-checkout'),
+                'title'       => __('API Endpoint URL', 'exactplaces-checkout-address'),
                 'id'          => self::OPTION_ENDPOINT,
                 'type'        => 'url',
                 'default'     => self::DEFAULT_ENDPOINT,
                 'placeholder' => self::DEFAULT_ENDPOINT,
                 'desc'        => esc_html__(
                     'Base URL of your ExactPlaces EU endpoint or self-hosted Tachyon gateway (without trailing slash). Only site administrators (manage_options) may modify this endpoint.',
-                    'tachyon-checkout'
+                    'exactplaces-checkout-address'
                 ),
                 'desc_tip'    => true,
                 'css'         => 'min-width: 360px;',
@@ -242,13 +246,13 @@ if (!class_exists('Tachyon_WC_Checkout')) {
 
             return [
                 [
-                    'title' => __('ExactPlaces Checkout Address Autocomplete', 'tachyon-checkout'),
+                    'title' => __('ExactPlaces Checkout Address Autocomplete', 'exactplaces-checkout-address'),
                     'type'  => 'title',
                     'desc'  => sprintf(
                         /* translators: %s: current shop origin URL */
                         esc_html__(
                             'Zero-cookie, EU-hosted address autocomplete and validation for WooCommerce checkout. Add your shop origin (%s) to the allowed origins list of your publishable key in the ExactPlaces Dashboard.',
-                            'tachyon-checkout'
+                            'exactplaces-checkout-address'
                         ),
                         '<code>' . $site_origin . '</code>'
                     ),
@@ -256,40 +260,40 @@ if (!class_exists('Tachyon_WC_Checkout')) {
                 ],
                 $endpoint_field,
                 [
-                    'title'       => __('Publishable API Key', 'tachyon-checkout'),
+                    'title'       => __('Publishable API Key', 'exactplaces-checkout-address'),
                     'id'          => self::OPTION_PUBLISHABLE_KEY,
                     'type'        => 'text',
                     'default'     => '',
                     'placeholder' => 'pk_live_...',
                     'desc'        => esc_html__(
                         'Browser-safe publishable key (pk_live_...) restricted to your storefront domain.',
-                        'tachyon-checkout'
+                        'exactplaces-checkout-address'
                     ),
                     'desc_tip'    => true,
                     'css'         => 'min-width: 360px;',
                 ],
                 [
-                    'title'       => __('Enable for Billing Address', 'tachyon-checkout'),
+                    'title'       => __('Enable for Billing Address', 'exactplaces-checkout-address'),
                     'id'          => self::OPTION_ENABLE_BILLING,
                     'type'        => 'checkbox',
                     'default'     => 'yes',
                     'desc'        => esc_html__(
                         'Attach autocomplete to #billing_address_1, #billing_postcode, #billing_city, and #billing_country.',
-                        'tachyon-checkout'
+                        'exactplaces-checkout-address'
                     ),
                 ],
                 [
-                    'title'       => __('Enable for Shipping Address', 'tachyon-checkout'),
+                    'title'       => __('Enable for Shipping Address', 'exactplaces-checkout-address'),
                     'id'          => self::OPTION_ENABLE_SHIPPING,
                     'type'        => 'checkbox',
                     'default'     => 'yes',
                     'desc'        => esc_html__(
                         'Attach autocomplete to #shipping_address_1, #shipping_postcode, #shipping_city, and #shipping_country.',
-                        'tachyon-checkout'
+                        'exactplaces-checkout-address'
                     ),
                 ],
                 [
-                    'title'             => __('Suggestion Limit', 'tachyon-checkout'),
+                    'title'             => __('Suggestion Limit', 'exactplaces-checkout-address'),
                     'id'                => self::OPTION_LIMIT,
                     'type'              => 'number',
                     'default'           => '5',
@@ -298,11 +302,11 @@ if (!class_exists('Tachyon_WC_Checkout')) {
                         'max'  => '10',
                         'step' => '1',
                     ],
-                    'desc'              => esc_html__('Maximum suggestions shown in the dropdown (1-10).', 'tachyon-checkout'),
+                    'desc'              => esc_html__('Maximum suggestions shown in the dropdown (1-10).', 'exactplaces-checkout-address'),
                     'desc_tip'          => true,
                 ],
                 [
-                    'title'             => __('Debounce (ms)', 'tachyon-checkout'),
+                    'title'             => __('Debounce (ms)', 'exactplaces-checkout-address'),
                     'id'                => self::OPTION_DEBOUNCE_MS,
                     'type'              => 'number',
                     'default'           => '120',
@@ -311,40 +315,40 @@ if (!class_exists('Tachyon_WC_Checkout')) {
                         'max'  => '1000',
                         'step' => '10',
                     ],
-                    'desc'              => esc_html__('Typing delay before sending a search request.', 'tachyon-checkout'),
+                    'desc'              => esc_html__('Typing delay before sending a search request.', 'exactplaces-checkout-address'),
                     'desc_tip'          => true,
                 ],
                 [
-                    'title'       => __('Preferred Language', 'tachyon-checkout'),
+                    'title'       => __('Preferred Language', 'exactplaces-checkout-address'),
                     'id'          => self::OPTION_LANG,
                     'type'        => 'text',
                     'default'     => '',
                     'placeholder' => 'de',
                     'desc'        => esc_html__(
                         'Optional 2-letter language code (de, en, fr, it). Leave empty to auto-detect from WordPress locale.',
-                        'tachyon-checkout'
+                        'exactplaces-checkout-address'
                     ),
                     'desc_tip'    => true,
                     'css'         => 'width: 80px;',
                 ],
                 [
-                    'title'    => __('Checkout Address Validation', 'tachyon-checkout'),
+                    'title'    => __('Checkout Address Validation', 'exactplaces-checkout-address'),
                     'id'       => self::OPTION_VALIDATE_MODE,
                     'type'     => 'select',
                     'default'  => 'no',
                     'options'  => [
-                        'no'              => __('Disabled (autocomplete only)', 'tachyon-checkout'),
-                        'block_not_found' => __('Validate via POST /v1/validate - block unrecognized addresses', 'tachyon-checkout'),
-                        'require_house'   => __('Validate via POST /v1/validate - require confirmed house number', 'tachyon-checkout'),
+                        'no'              => __('Disabled (autocomplete only)', 'exactplaces-checkout-address'),
+                        'block_not_found' => __('Validate via POST /v1/validate - block unrecognized addresses', 'exactplaces-checkout-address'),
+                        'require_house'   => __('Validate via POST /v1/validate - require confirmed house number', 'exactplaces-checkout-address'),
                     ],
                     'desc'     => esc_html__(
                         'Server-side address check before placing an order. Fails open if the API is temporarily unreachable so orders are never blocked by network issues.',
-                        'tachyon-checkout'
+                        'exactplaces-checkout-address'
                     ),
                     'desc_tip' => true,
                 ],
                 [
-                    'title'             => __('Server Validation Key (Optional)', 'tachyon-checkout'),
+                    'title'             => __('Server Validation Key (Optional)', 'exactplaces-checkout-address'),
                     'id'                => self::OPTION_SECRET_KEY,
                     'type'              => 'password',
                     'default'           => '',
@@ -352,7 +356,7 @@ if (!class_exists('Tachyon_WC_Checkout')) {
                     'placeholder'       => $has_stored_sk ? '•••••••• (gespeichert)' : 'sk_live_...',
                     'desc'              => esc_html__(
                         'Optional secret key (sk_live_...) used for server-side POST /v1/validate calls. Leave empty to keep the currently stored key; enter a new key to replace it. If empty and none is stored, the publishable key is used with your storefront Origin header.',
-                        'tachyon-checkout'
+                        'exactplaces-checkout-address'
                     ),
                     'desc_tip'          => true,
                     'css'               => 'min-width: 360px;',
@@ -392,10 +396,23 @@ if (!class_exists('Tachyon_WC_Checkout')) {
                 return;
             }
 
+            $bootstrap_url = esc_url_raw(plugins_url('assets/exactplaces-wc-bootstrap.js', __FILE__));
+            if ($bootstrap_url === '') {
+                return;
+            }
+
             wp_enqueue_script(
-                'tachyon-autocomplete',
+                'exactplaces-autocomplete',
                 $script_url,
                 [],
+                self::VERSION,
+                true
+            );
+
+            wp_enqueue_script(
+                'exactplaces-wc-bootstrap',
+                $bootstrap_url,
+                ['exactplaces-autocomplete'],
                 self::VERSION,
                 true
             );
@@ -411,7 +428,9 @@ if (!class_exists('Tachyon_WC_Checkout')) {
             ];
 
             $inline_js = $this->build_inline_bootstrap_js($config);
-            wp_add_inline_script('tachyon-autocomplete', $inline_js, 'after');
+            if ($inline_js !== '') {
+                wp_add_inline_script('exactplaces-wc-bootstrap', $inline_js, 'before');
+            }
         }
 
         /**
@@ -423,128 +442,7 @@ if (!class_exists('Tachyon_WC_Checkout')) {
                 return '';
             }
 
-            return <<<JS
-(function () {
-  var cfg = {$json_config};
-  var bound = new WeakMap();
-
-  function setNativeValue(el, value) {
-    if (!el || value == null) return;
-    var proto = el.tagName === 'SELECT'
-      ? window.HTMLSelectElement && window.HTMLSelectElement.prototype
-      : window.HTMLInputElement && window.HTMLInputElement.prototype;
-    var desc = proto && Object.getOwnPropertyDescriptor(proto, 'value');
-    if (desc && typeof desc.set === 'function') {
-      desc.set.call(el, value);
-    } else {
-      el.value = value;
-    }
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-    el.dispatchEvent(new Event('change', { bubbles: true }));
-  }
-
-  function notifyWooCountry(countrySelector, isBlock) {
-    var el = document.querySelector(countrySelector);
-    if (!el) return;
-    if (!isBlock && window.jQuery) {
-      window.jQuery(el).trigger('change');
-      window.jQuery(document.body).trigger('update_checkout');
-    } else {
-      el.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-  }
-
-  function bindTarget(selectors, isBlock) {
-    var ac = window.ExactPlacesAutocomplete || window.TachyonAutocomplete;
-    if (!ac || typeof ac.attach !== 'function') {
-      return;
-    }
-    var inputEl = document.querySelector(selectors.input);
-    if (!inputEl || bound.has(inputEl)) {
-      return;
-    }
-    var instance = ac.attach({
-      input: inputEl,
-      endpoint: cfg.endpoint,
-      apiKey: cfg.apiKey,
-      postcode: selectors.postcode,
-      city: selectors.city,
-      country: selectors.country,
-      limit: cfg.limit,
-      debounceMs: cfg.debounceMs,
-      lang: cfg.lang || undefined,
-      onSelect: function (_feature, addr) {
-        if (isBlock && addr) {
-          var line = [addr.street, addr.housenumber].filter(Boolean).join(' ');
-          if (line) setNativeValue(inputEl, line);
-          if (addr.postcode) setNativeValue(document.querySelector(selectors.postcode), addr.postcode);
-          if (addr.city) setNativeValue(document.querySelector(selectors.city), addr.city);
-          if (addr.countrycode) {
-            var cEl = document.querySelector(selectors.country);
-            if (cEl && cEl.options) {
-              for (var i = 0; i < cEl.options.length; i++) {
-                if (String(cEl.options[i].value).toUpperCase() === String(addr.countrycode).toUpperCase()) {
-                  setNativeValue(cEl, cEl.options[i].value);
-                  break;
-                }
-              }
-            }
-          }
-        }
-        notifyWooCountry(selectors.country, isBlock);
-      }
-    });
-    if (instance) {
-      bound.set(inputEl, instance);
-    }
-  }
-
-  function bindSection(prefix) {
-    // Classic WooCommerce Checkout (#billing_address_1 / #shipping_address_1)
-    bindTarget({
-      input: '#' + prefix + '_address_1',
-      postcode: '#' + prefix + '_postcode',
-      city: '#' + prefix + '_city',
-      country: '#' + prefix + '_country'
-    }, false);
-    // WooCommerce Block Checkout (#billing-address_1 / #shipping-address_1)
-    bindTarget({
-      input: '#' + prefix + '-address_1',
-      postcode: '#' + prefix + '-postcode',
-      city: '#' + prefix + '-city',
-      country: '#' + prefix + '-country'
-    }, true);
-  }
-
-  function bindAll() {
-    if (cfg.enableBilling) {
-      bindSection('billing');
-    }
-    if (cfg.enableShipping) {
-      bindSection('shipping');
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bindAll);
-  } else {
-    bindAll();
-  }
-
-  if (window.jQuery) {
-    window.jQuery(document.body).on('updated_checkout', bindAll);
-  }
-
-  // Observe late-mounted WooCommerce Block Checkout inputs (React hydration)
-  if (typeof window.MutationObserver === 'function' && document.body) {
-    var obs = new window.MutationObserver(function () {
-      bindAll();
-    });
-    obs.observe(document.body, { childList: true, subtree: true });
-    setTimeout(function () { obs.disconnect(); }, 15000);
-  }
-})();
-JS;
+            return 'window.exactplacesWcConfig = ' . $json_config . ';';
         }
 
         /**
@@ -633,7 +531,7 @@ JS;
                     'tachyon_address_not_found',
                     esc_html__(
                         'We could not verify the entered delivery address. Please check street, house number, postal code, and city.',
-                        'tachyon-checkout'
+                        'exactplaces-checkout-address'
                     )
                 );
                 return;
@@ -644,7 +542,7 @@ JS;
                     'tachyon_housenumber_unverified',
                     esc_html__(
                         'The street was found, but the house number could not be confirmed. Please double-check your house number.',
-                        'tachyon-checkout'
+                        'exactplaces-checkout-address'
                     )
                 );
             }
@@ -765,7 +663,7 @@ JS;
                 WC_Admin_Settings::add_error(
                     esc_html__(
                         'Custom API endpoint hosts must be allowlisted via the tachyon_checkout_allowed_endpoint_hosts filter or configured by a user with unfiltered_html capability.',
-                        'tachyon-checkout'
+                        'exactplaces-checkout-address'
                     )
                 );
             }

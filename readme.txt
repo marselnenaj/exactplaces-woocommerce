@@ -1,12 +1,12 @@
-=== ExactPlaces Checkout Address Autocomplete (Powered by Tachyon) ===
+=== ExactPlaces Checkout Address ===
 Contributors: marselnenaj
 Tags: woocommerce, checkout, address autocomplete, address validation, gdpr
 Requires at least: 6.2
-Tested up to: 6.8
+Tested up to: 7.2
 Requires PHP: 8.0
 WC requires at least: 7.0
 WC tested up to: 9.8
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -74,6 +74,11 @@ Yes. Unlike Google Places API terms, OpenStreetMap (ODbL 1.0) and open governmen
 2. Live checkout address autocomplete dropdown on the WooCommerce billing form.
 
 == Changelog ==
+
+= 1.1.1 =
+* Extracted WooCommerce checkout bootstrap into bundled `assets/exactplaces-wc-bootstrap.js` (removed heredoc syntax).
+* Aligned plugin text domain to `exactplaces-checkout-address`.
+* Tested up to WordPress 7.2.
 
 = 1.1.0 =
 * Bundled readable `assets/exactplaces-autocomplete.js` locally inside the plugin (WordPress.org Guideline #8 compliant, zero remote script loading).
